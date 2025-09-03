@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>fikes BleSD — Smart Health for Smart Teens</title>
+  <meta name="description" content="fikes BleSD: Blood & Reproductive Smart System for teens, teachers/counselors, and parents." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --red:#E53935;      /* darah */
+      --blue:#1976D2;     /* kesehatan */
+      --green:#2E7D32;    /* kehidupan */
+      --ink:#101828;      /* teks utama */
+      --muted:#667085;    /* teks sekunder */
+      --bg:#F7F9FC;       /* latar */
+      --card:#FFFFFF;     /* kartu */
+      --border:#E4E7EC;   /* garis */
+      --yellow:#F59E0B;
+      --pink:#DB2777;
+      --shadow: 0 10px 30px rgba(16,24,40,.08);
+      --radius: 16px;
+      --radius-lg: 22px;
+      --radius-sm: 10px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--ink); background:var(--bg);
+      line-height:1.6;
+    }
+    a{color:var(--blue); text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:0 20px}
+    header{
+      position:sticky; top:0; z-index:50;
+      background:#fff; border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(180%) blur(6px);
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:12px}
+    .brand-logo{
+      width:40px; height:40px; border-radius:12px;
+      background: conic-gradient(from 230deg at 50% 50%, var(--red), var(--pink), var(--blue));
+      box-shadow: var(--shadow);
+    }
+    .brand h1{font-size:18px; margin:0; font-weight:700}
+    nav ul{display:flex; gap:18px; list-style:none; padding:0; margin:0; align-items:center}
+    nav a{padding:8px 12px; border-radius:10px; color:var(--ink)}
+    nav a:hover{background:#F2F4F7}
+    .btn{appearance:none; border:0; display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;
+      padding:10px 14px; border-radius:12px; transition:.2s transform, .2s box-shadow; box-shadow:0 1px 2px rgba(16,24,40,.04)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:linear-gradient(135deg, var(--red), #ff6a6a); color:white}
+    .btn-outline{background:#fff; color:var(--blue); border:1px solid var(--blue)}
+    .btn-ghost{background:transparent; color:var(--ink)}
+    .badge{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; font-size:12px; border-radius:999px; background:#EEF2FF; color:var(--blue)}
+
+    /* Hero */
+    .hero{position:relative; overflow:hidden;}
+    .hero-wrap{
+      display:grid; grid-template-columns:1.1fr .9fr; gap:32px; align-items:center; padding:48px 0
+    }
+    .hero-card{
+      background: radial-gradient(1200px 600px at -10% -20%, #ffe5e5, transparent 40%),
+                  radial-gradient(700px 500px at 120% -10%, #e1f0ff, transparent 40%),
+                  #fff;
+      border:1px solid var(--border); border-radius:var(--radius-lg); padding:28px; box-shadow: var(--shadow);
+    }
+    .kpi{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:18px}
+    .kpi .item{background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center}
+    .kpi .num{font-size:20px; font-weight:700}
+
+    /* Sections */
+    section{padding:56px 0}
+    h2{font-size:28px; margin:0 0 10px; letter-spacing:.2px}
+    .sub{color:var(--muted); margin-top:0}
+
+    .grid{display:grid; gap:20px}
+    .grid-2{grid-template-columns:repeat(2,1fr)}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .grid-4{grid-template-columns:repeat(4,1fr)}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow)}
+    .card h3{margin-top:0}
+
+    /* Education cards */
+    .ed-card{display:flex; flex-direction:column; gap:10px}
+    .ed-tags{display:flex; gap:8px; flex-wrap:wrap}
+
+    /* Self assessment */
+    form .row{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+    label{font-weight:600; font-size:14px}
+    input[type="text"],input[type="number"],input[type="email"],select,textarea{
+      width:100%; padding:10px 12px; border:1px solid var(--border); background:#fff; border-radius:12px; font-family:inherit; font-size:14px
+    }
+    .help{font-size:12px; color:var(--muted)}
+
+    .result{margin-top:16px; padding:16px; border-radius:14px; border:1px dashed var(--border)}
+    .result.ok{background:#ECFDF3; border-color:#ABEFC6}
+    .result.warn{background:#FFFAEB; border-color:#FEDF89}
+    .result.danger{background:#FEF3F2; border-color:#F9C5C2}
+
+    /* Quiz */
+    .quiz-q{border:1px solid var(--border); border-radius:14px; padding:14px; background:#fff}
+    .quiz-q h4{margin:4px 0 10px}
+    .answer{display:flex; gap:8px; align-items:center; padding:8px; border-radius:10px}
+    .answer:hover{background:#F8FAFC}
+
+    /* Konseling */
+    .chat{display:flex; flex-direction:column; gap:10px; height:360px; overflow:auto; border:1px solid var(--border); border-radius:14px; padding:14px; background:#fff}
+    .bubble{max-width:78%; padding:10px 12px; border-radius:14px; font-size:14px}
+    .me{align-self:flex-end; background:#E7F0FF}
+    .bot{align-self:flex-start; background:#F2F4F7}
+    .chatbar{display:flex; gap:10px; margin-top:10px}
+
+    /* Articles */
+    .article{display:flex; gap:14px}
+    .article .meta{font-size:12px; color:var(--muted)}
+
+    /* Dashboard */
+    .stat{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    .stat .tile{background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px}
+    .progress{height:10px; background:#EEF2F6; border-radius:999px; overflow:hidden}
+    .progress > span{display:block; height:100%}
+
+    .hidden{display:none !important}
+
+    /* Footer */
+    footer{background:#fff; border-top:1px solid var(--border); padding:24px 0; margin-top:32px}
+
+    /* Responsive */
+    @media (max-width: 960px){
+      .hero-wrap{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr}
+      .grid-4{grid-template-columns:1fr}
+      form .row{grid-template-columns:1fr}
+      .stat{grid-template-columns:1fr 1fr}
+    }
+
+    /* Toasts */
+    .toasts{position:fixed; right:16px; bottom:16px; display:flex; flex-direction:column; gap:10px; z-index:60}
+    .toast{background:#111827; color:#fff; padding:12px 14px; border-radius:12px; box-shadow:var(--shadow); font-size:14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true"></div>
+        <div>
+          <h1>fikes BleSD</h1>
+          <div class="help" id="tagline">Smart Health for Smart Teens</div>
+        </div>
+      </div>
+      <nav aria-label="Navigasi utama">
+        <ul>
+          <li><a href="#beranda" data-i18n="nav.home">Beranda</a></li>
+          <li><a href="#edukasi" data-i18n="nav.education">Edukasi</a></li>
+          <li><a href="#assessment" data-i18n="nav.assessment">Self-Assessment</a></li>
+          <li><a href="#quiz" data-i18n="nav.quiz">Quiz & Games</a></li>
+          <li><a href="#konseling" data-i18n="nav.counseling">Konseling</a></li>
+          <li><a href="#artikel" data-i18n="nav.articles">Artikel</a></li>
+          <li><a href="#tentang" data-i18n="nav.about">Tentang</a></li>
+          <li>
+            <button class="btn btn-outline" id="loginBtn" title="Masuk / Profil">Masuk</button>
+          </li>
+          <li>
+            <button class="btn btn-ghost" id="langBtn" aria-label="Ganti bahasa">ID ▾</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="beranda" class="hero">
+    <div class="container hero-wrap">
+      <div class="hero-card">
+        <div class="badge">🩸 &nbsp; Blood & Reproductive Smart System</div>
+        <h2 style="margin-top:12px">Kesehatan cerdas untuk remaja hebat.</h2>
+        <p class="sub">Belajar kesehatan reproduksi, cek risiko anemia, kuis seru, hingga konseling aman—semuanya dalam satu tempat.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px">
+          <a class="btn btn-primary" href="#assessment">Cek Risiko Anemia</a>
+          <a class="btn btn-outline" href="#edukasi">Jelajahi Edukasi</a>
+        </div>
+        <div class="kpi">
+          <div class="item"><div class="num" id="kpi-assessments">0</div><div class="help">Self-Assessment</div></div>
+          <div class="item"><div class="num" id="kpi-quiz">0</div><div class="help">Skor Tertinggi Kuis</div></div>
+          <div class="item"><div class="num" id="kpi-users">0</div><div class="help">Pengguna Terdaftar</div></div>
+        </div>
+      </div>
+      <div class="card" aria-label="Sorotan fitur" style="min-height: 360px">
+        <h3 style="margin:0">Highlight Fitur</h3>
+        <ul style="margin:10px 0 0 18px">
+          <li>Materi ringkas + infografis</li>
+          <li>Self-assessment anemia & pengetahuan reproduksi</li>
+          <li>Quiz & games dengan badge dan leaderboard</li>
+          <li>Konseling online yang aman & privat</li>
+          <li>Dashboard khusus guru/konselor</li>
+          <li>Notifikasi TTD & tips sehat</li>
+        </ul>
+        <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap">
+          <span class="badge">📱 Mobile friendly</span>
+          <span class="badge">🌐 Multibahasa</span>
+          <span class="badge">🛡️ Privasi & keamanan</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="edukasi">
+    <div class="container">
+      <h2>Edukasi</h2>
+      <p class="sub">Materi kesehatan reproduksi & anemia untuk remaja, guru/konselor, dan orang tua.</p>
+      <div class="grid grid-3">
+        <article class="card ed-card" aria-label="Kesehatan Reproduksi">
+          <h3>Dasar Kesehatan Reproduksi</h3>
+          <p>Kenali perubahan remaja, kebersihan diri, dan batas sehat dalam pergaulan.</p>
+          <div class="ed-tags">
+            <span class="badge">🎧 Podcast mini</span>
+            <span class="badge">🖼️ Infografis</span>
+          </div>
+          <button class="btn btn-ghost" onclick="openInfo('repro')">Baca Ringkasan</button>
+        </article>
+        <article class="card ed-card" aria-label="Anemia pada Remaja">
+          <h3>Anemia Remaja</h3>
+          <p>Ciri-ciri, faktor risiko (termasuk menstruasi), dan pencegahan dengan gizi & TTD.</p>
+          <div class="ed-tags">
+            <span class="badge">🎬 Video pendek</span>
+            <span class="badge">📄 Tips gizi</span>
+          </div>
+          <button class="btn btn-ghost" onclick="openInfo('anemia')">Baca Ringkasan</button>
+        </article>
+        <article class="card ed-card" aria-label="Myth vs Fact">
+          <h3>Mitos vs Fakta</h3>
+          <p>Bedakan info valid dan miskonsepsi populer di kalangan remaja.</p>
+          <div class="ed-tags">
+            <span class="badge">❓ Kuis cepat</span>
+            <span class="badge">🧠 Literasi kesehatan</span>
+          </div>
+          <button class="btn btn-ghost" onclick="openInfo('myth')">Baca Ringkasan</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="assessment">
+    <div class="container">
+      <h2>Self-Assessment</h2>
+      <p class="sub">Cek risiko anemia & pengetahuan dasar kesehatan reproduksi. Hasil bersifat edukatif, bukan diagnosis medis.</p>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Cek Risiko Anemia</h3>
+          <form id="anemiaForm">
+            <div class="row">
+              <div>
+                <label for="nama">Nama panggilan</label>
+                <input id="nama" name="nama" type="text" placeholder="mis. Siska" />
+              </div>
+              <div>
+                <label for="usia">Usia (tahun)</label>
+                <input id="usia" name="usia" type="number" min="10" max="25" required />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="gender">Jenis Kelamin</label>
+                <select id="gender" name="gender" required>
+                  <option value="">Pilih</option>
+                  <option value="P">Perempuan</option>
+                  <option value="L">Laki-laki</option>
+                </select>
+              </div>
+              <div>
+                <label for="hb">Hb (opsional, g/dL)</label>
+                <input id="hb" name="hb" type="number" step="0.1" min="5" max="20" placeholder="mis. 11.8" />
+                <div class="help">Jika tidak tahu, biarkan kosong.</div>
+              </div>
+            </div>
+            <div class="row" id="menstruasiRow" class="hidden" style="display:none">
+              <div>
+                <label for="menstruasi">Sedang menstruasi?</label>
+                <select id="menstruasi" name="menstruasi">
+                  <option value="tidak">Tidak</option>
+                  <option value="ya">Ya</option>
+                </select>
+              </div>
+              <div>
+                <label for="ttd">Minum TTD (tablet tambah darah) mingguan?</label>
+                <select id="ttd" name="ttd">
+                  <option value="tidak">Tidak teratur</option>
+                  <option value="teratur">Teratur</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label>Gejala yang dirasakan (boleh pilih lebih dari satu)</label>
+              <div class="row">
+                <label class="answer"><input type="checkbox" name="gejala" value="lemas"> Lemas mudah lelah</label>
+                <label class="answer"><input type="checkbox" name="gejala" value="pusing"> Pusing/berkunang</label>
+                <label class="answer"><input type="checkbox" name="gejala" value="pucat"> Kulit/bibir tampak pucat</label>
+                <label class="answer"><input type="checkbox" name="gejala" value="sesak"> Sesak saat aktivitas</label>
+              </div>
+            </div>
+
+            <div>
+              <label>Kebiasaan makan</label>
+              <div class="row">
+                <label class="answer"><input type="checkbox" name="makan" value="sayur"> Sayur hijau & buah kaya vitamin C cukup</label>
+                <label class="answer"><input type="checkbox" name="makan" value="hewani"> Protein hewani (daging/ikan/hati) cukup</label>
+                <label class="answer"><input type="checkbox" name="makan" value="teh"> Minum teh/kopi segera setelah makan</label>
+                <label class="answer"><input type="checkbox" name="makan" value="sarapan"> Sarapan bergizi sebelum sekolah</label>
+              </div>
+              <div class="help">Teh/kopi setelah makan bisa menghambat penyerapan zat besi.</div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:8px">
+              <button type="submit" class="btn btn-primary">Hitung Risiko</button>
+              <button type="button" class="btn btn-ghost" id="downloadResult" disabled>Unduh Hasil (.txt)</button>
+            </div>
+            <div id="anemiaResult" class="result hidden" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Tes Pengetahuan Reproduksi (mini)</h3>
+          <div class="quiz-q">
+            <h4>1) Kebersihan saat menstruasi penting karena…</h4>
+            <div>
+              <label class="answer"><input type="radio" name="q1" value="a"> hanya untuk kenyamanan</label>
+              <label class="answer"><input type="radio" name="q1" value="b"> mencegah infeksi & menjaga kesehatan</label>
+              <label class="answer"><input type="radio" name="q1" value="c"> tidak berpengaruh</label>
+            </div>
+          </div>
+          <div class="quiz-q">
+            <h4>2) Zat besi lebih mudah diserap jika dikombinasikan dengan…</h4>
+            <div>
+              <label class="answer"><input type="radio" name="q2" value="a"> vitamin C (buah/sayur)</label>
+              <label class="answer"><input type="radio" name="q2" value="b"> teh/kopi</label>
+              <label class="answer"><input type="radio" name="q2" value="c"> air es</label>
+            </div>
+          </div>
+          <div class="quiz-q">
+            <h4>3) Konseling yang aman berarti…</h4>
+            <div>
+              <label class="answer"><input type="radio" name="q3" value="a"> terbuka, rahasia, & tanpa menghakimi</label>
+              <label class="answer"><input type="radio" name="q3" value="b"> semua orang bisa membaca</label>
+              <label class="answer"><input type="radio" name="q3" value="c"> hanya saat ujian</label>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:10px">
+            <button class="btn btn-primary" id="submitMiniQuiz">Kumpulkan</button>
+            <div id="quizScore" class="help"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="container">
+      <h2>Quiz & Games</h2>
+      <p class="sub">Kumpulkan poin, raih badge, dan naikkan level pengetahuanmu.</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Kuis Cepat (3 soal)</h3>
+          <ol style="padding-left:18px">
+            <li class="quiz-q">
+              <h4>Tablet tambah darah (TTD) untuk remaja putri idealnya diminum…</h4>
+              <label class="answer"><input type="radio" name="qq1" value="a"> saat merasa lemas saja</label>
+              <label class="answer"><input type="radio" name="qq1" value="b"> seminggu sekali secara teratur</label>
+              <label class="answer"><input type="radio" name="qq1" value="c"> setelah minum teh</label>
+            </li>
+            <li class="quiz-q">
+              <h4>Gejala anemia di antaranya…</h4>
+              <label class="answer"><input type="radio" name="qq2" value="a"> sulit tidur saja</label>
+              <label class="answer"><input type="radio" name="qq2" value="b"> pusing & mudah lelah</label>
+              <label class="answer"><input type="radio" name="qq2" value="c"> nafsu ngemil</label>
+            </li>
+            <li class="quiz-q">
+              <h4>Untuk meningkatkan penyerapan zat besi, sebaiknya makan bersama…</h4>
+              <label class="answer"><input type="radio" name="qq3" value="a"> jus jeruk/buah</label>
+              <label class="answer"><input type="radio" name="qq3" value="b"> teh hangat</label>
+              <label class="answer"><input type="radio" name="qq3" value="c"> air putih saja</label>
+            </li>
+          </ol>
+          <div style="display:flex; gap:10px; align-items:center">
+            <button class="btn btn-primary" id="submitQuiz">Kumpulkan</button>
+            <div id="quizBadge" class="help"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Leaderboard</h3>
+          <ol id="leaderboard" style="padding-left:18px; margin-top:6px"></ol>
+          <div class="help">Skor disimpan di perangkat ini (lokal).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="konseling">
+    <div class="container">
+      <h2>Konseling Online</h2>
+      <p class="sub">Ruang aman untuk bertanya. Privasi dijaga. Untuk kondisi mendesak, hubungi tenaga kesehatan terdekat.</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="help" style="margin-bottom:8px">Aturan ruang aman: saling menghargai, tidak menghakimi, jaga kerahasiaan.</div>
+          <div class="chat" id="chat"></div>
+          <div class="chatbar">
+            <input id="chatInput" type="text" placeholder="Tulis pertanyaan…" aria-label="Pesan" />
+            <button class="btn btn-primary" id="sendChat">Kirim</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Terhubung dengan Konselor</h3>
+          <p>Untuk sesi terjadwal via video/chat atau WhatsApp.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <a class="btn btn-outline" href="#" onclick="toast('Untuk terhubung resmi, integrasikan akun konselor di backend.'); return false;">📹 Jadwalkan Sesi</a>
+            <a class="btn btn-outline" href="https://wa.me/" target="_blank" rel="noopener">💬 WhatsApp</a>
+          </div>
+          <div style="margin-top:12px">
+            <label class="answer"><input type="checkbox" id="tipsToggle"> Aktifkan notifikasi tips & pengingat TTD</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="artikel">
+    <div class="container">
+      <h2>Artikel & Info Terbaru</h2>
+      <p class="sub">Tips singkat, event, dan webinar.</p>
+      <div class="grid grid-3">
+        <article class="card article">
+          <div>
+            <h3>Menu Bekal Kaya Zat Besi</h3>
+            <div class="meta">3 Sep 2025 • 3 menit</div>
+            <p>Paduan sederhana: nasi + lauk hewani + sayur hijau + buah kaya vitamin C.</p>
+          </div>
+        </article>
+        <article class="card article">
+          <div>
+            <h3>Panduan Kebersihan Menstruasi</h3>
+            <div class="meta">28 Agu 2025 • 4 menit</div>
+            <p>Ganti pembalut teratur, cuci tangan, dan catat siklus untuk mengenali pola.</p>
+          </div>
+        </article>
+        <article class="card article">
+          <div>
+            <h3>Webinar: Cegah Anemia di Sekolah</h3>
+            <div class="meta">14 Sep 2025 • 60 menit</div>
+            <p>Daftar bersama wali kelas & orang tua. Materi dan sertifikat tersedia.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tentang">
+    <div class="container">
+      <h2>Tentang Kami</h2>
+      <p class="sub">Profil tim, visi, dan misi fikes BleSD.</p>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Visi</h3>
+          <p>Remaja Indonesia melek kesehatan reproduksi dan bebas anemia.</p>
+        </div>
+        <div class="card">
+          <h3>Misi</h3>
+          <ul>
+            <li>Edukasi yang mudah dipahami</li>
+            <li>Akses konseling yang aman</li>
+            <li>Kolaborasi sekolah–orang tua</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Tim</h3>
+          <p>Multidisiplin: kesehatan masyarakat, gizi, pendidikan, dan teknologi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="container">
+      <h2>Dashboard Guru/Konselor</h2>
+      <p class="sub">Ringkasan partisipasi & risiko (data dari perangkat ini).</p>
+      <div class="stat">
+        <div class="tile"><div class="help">Total Self-Assessment</div><div class="num" id="d-assess">0</div></div>
+        <div class="tile"><div class="help">Risiko Rendah</div><div class="num" id="d-low">0</div><div class="progress"><span id="bar-low" style="width:0%; background:var(--green)"></span></div></div>
+        <div class="tile"><div class="help">Risiko Sedang</div><div class="num" id="d-mid">0</div><div class="progress"><span id="bar-mid" style="width:0%; background:var(--yellow)"></span></div></div>
+        <div class="tile"><div class="help">Risiko Tinggi</div><div class="num" id="d-high">0</div><div class="progress"><span id="bar-high" style="width:0%; background:var(--red)"></span></div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Daftar Hasil Terakhir</h3>
+        <div style="overflow:auto">
+          <table id="assessTable" style="width:100%; border-collapse:collapse">
+            <thead>
+              <tr>
+                <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border)">Waktu</th>
+                <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border)">Nama</th>
+                <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border)">Usia</th>
+                <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border)">Gender</th>
+                <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border)">Hb</th>
+                <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border)">Kategori</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between">
+      <div>© <span id="year"></span> fikes BleSD • <span class="help">Edukasi • Interaktif • Aman</span></div>
+      <div style="display:flex; gap:8px; align-items:center">
+        <button class="btn btn-ghost" id="roleToggle">Mode Guru/Konselor</button>
+        <button class="btn btn-ghost" id="privacy">Kebijakan Privasi</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <dialog id="loginModal" style="border:0; border-radius:16px; padding:0; width:min(520px, 92vw);">
+    <div class="card" style="margin:0">
+      <h3>Masuk / Profil</h3>
+      <p class="help">Data disimpan lokal di perangkat ini.</p>
+      <form id="loginForm">
+        <div class="row">
+          <div>
+            <label for="uName">Nama tampilan</label>
+            <input id="uName" type="text" required placeholder="mis. Raka" />
+          </div>
+          <div>
+            <label for="uRole">Peran</label>
+            <select id="uRole">
+              <option value="rem">Remaja</option>
+              <option value="guru">Guru</option>
+              <option value="konselor">Konselor</option>
+              <option value="ortu">Orang Tua</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px">
+          <button class="btn btn-primary" type="submit">Simpan</button>
+          <button class="btn" type="button" onclick="loginModal.close()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="infoModal" style="border:0; border-radius:16px; padding:0; width:min(720px, 96vw);">
+    <div class="card" style="margin:0">
+      <h3 id="infoTitle">Ringkasan</h3>
+      <div id="infoBody" class="help"></div>
+      <div style="margin-top:12px">
+        <button class="btn" onclick="infoModal.close()">Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    // --- State & Storage ---
+    const STORAGE_KEYS = {
+      user: 'fikes_user',
+      assessments: 'fikes_assessments',
+      leaderboard: 'fikes_leaderboard',
+      lang: 'fikes_lang'
+    };
+
+    const $ = (s, p=document) => p.querySelector(s);
+    const $$ = (s, p=document) => Array.from(p.querySelectorAll(s));
+
+    const state = {
+      user: JSON.parse(localStorage.getItem(STORAGE_KEYS.user) || 'null'),
+      assessments: JSON.parse(localStorage.getItem(STORAGE_KEYS.assessments) || '[]'),
+      leaderboard: JSON.parse(localStorage.getItem(STORAGE_KEYS.leaderboard) || '[]'),
+      lang: localStorage.getItem(STORAGE_KEYS.lang) || 'id',
+      tipsTimer: null
+    };
+
+    const translations = {
+      id: {
+        'nav.home':'Beranda','nav.education':'Edukasi','nav.assessment':'Self-Assessment','nav.quiz':'Quiz & Games','nav.counseling':'Konseling','nav.articles':'Artikel','nav.about':'Tentang'
+      },
+      en: {
+        'nav.home':'Home','nav.education':'Education','nav.assessment':'Self-Assessment','nav.quiz':'Quiz & Games','nav.counseling':'Counseling','nav.articles':'Articles','nav.about':'About'
+      }
+    }
+
+    function applyLang(){
+      const dict = translations[state.lang] || translations.id;
+      $$('[data-i18n]').forEach(el=>{ const k = el.getAttribute('data-i18n'); if(dict[k]) el.textContent = dict[k]; });
+      $('#langBtn').textContent = state.lang === 'id' ? 'ID ▾' : 'EN ▾';
+    }
+
+    // --- UI Helpers ---
+    function toast(msg){
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      $('#toasts').appendChild(t);
+      setTimeout(()=>{ t.remove(); }, 3800);
+    }
+
+    // Smooth anchor scroll
+    $$('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href');
+        const el = document.querySelector(id);
+        if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+      })
+    })
+
+    // --- Header / Profile ---
+    const loginBtn = $('#loginBtn');
+    const loginModal = $('#loginModal');
+    const infoModal = $('#infoModal');
+
+    loginBtn.addEventListener('click', ()=> loginModal.showModal());
+
+    $('#loginForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const user = {
+        name: $('#uName').value.trim(),
+        role: $('#uRole').value
+      }
+      if(!user.name){ toast('Isi nama tampilan.'); return; }
+      state.user = user;
+      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
+      updateHeader();
+      loginModal.close();
+      toast('Profil tersimpan.');
+    });
+
+    function updateHeader(){
+      if(state.user){
+        $('#loginBtn').textContent = `Halo, ${state.user.name}`;
+      }
+      updateKPIs();
+      // Show dashboard button in footer via role toggle only
+    }
+
+    // --- Info modals ---
+    const infoContent = {
+      repro: {
+        title: 'Dasar Kesehatan Reproduksi',
+        body: `Masa remaja ditandai perubahan fisik & emosi. Jaga kebersihan organ reproduksi, gunakan pembalut bersih, ganti teratur, cuci tangan sebelum/sesudah. Kenali batas sehat, minta bantuan konselor bila ragu.`
+      },
+      anemia: {
+        title: 'Anemia Remaja',
+        body: `Anemia sering terjadi pada remaja terutama putri. Gejala: lelah, pusing, pucat. Cegah dengan makan tinggi zat besi (daging/ikan/hati), sayur hijau + vitamin C, dan konsumsi TTD mingguan sesuai anjuran.`
+      },
+      myth: {
+        title: 'Mitos vs Fakta',
+        body: `Mitos: teh setelah makan itu sehat. Fakta: teh/ kopi dapat menghambat penyerapan zat besi jika diminum segera setelah makan. Beri jeda 1–2 jam. Cari sumber tepercaya sebelum percaya info berantai.`
+      }
+    }
+    function openInfo(key){
+      const d = infoContent[key];
+      if(!d) return;
+      $('#infoTitle').textContent = d.title;
+      $('#infoBody').textContent = d.body;
+      infoModal.showModal();
+    }
+
+    // --- Self-Assessment: Anemia ---
+    const anemiaForm = $('#anemiaForm');
+    const anemiaResult = $('#anemiaResult');
+
+    $('#gender').addEventListener('change', (e)=>{
+      const show = e.target.value === 'P';
+      $('#menstruasiRow').style.display = show ? 'grid' : 'none';
+    })
+
+    anemiaForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const nama = $('#nama').value.trim() || (state.user?.name || 'Anonim');
+      const usia = parseInt($('#usia').value, 10);
+      const gender = $('#gender').value;
+      const hbRaw = $('#hb').value.trim();
+      const hb = hbRaw ? parseFloat(hbRaw) : null;
+      const menstruasi = $('#menstruasi').value;
+      const ttd = $('#ttd').value;
+
+      const gejala = $$('input[name="gejala"]:checked').map(c=>c.value);
+      const makan = $$('input[name="makan"]:checked').map(c=>c.value);
+
+      // Skor sederhana berbasis aturan edukatif
+      let score = 0; // lebih tinggi = lebih berisiko
+      if(gender === 'P' && menstruasi === 'ya') score += 1;
+      if(gejala.includes('lemas')) score += 1;
+      if(gejala.includes('pusing')) score += 1;
+      if(gejala.includes('pucat')) score += 1;
+      if(gejala.includes('sesak')) score += 1;
+      if(!makan.includes('hewani')) score += 1;
+      if(!makan.includes('sayur')) score += 1;
+      if(makan.includes('teh')) score += 1;
+      if(ttd !== 'teratur' && gender === 'P') score += 1;
+
+      let kategori = 'Rendah';
+      let tips = 'Pertahankan pola makan seimbang, cukup sayur hijau & sumber zat besi.';
+
+      if(hb !== null){
+        const cut = (gender === 'L') ? 13.0 : 12.0;
+        if(hb < cut - 1){ kategori = 'Tinggi'; tips = 'Segera konsultasi dengan tenaga kesehatan. Perhatikan asupan tinggi zat besi & vitamin C. Hindari teh/kopi setelah makan.'; score = Math.max(score, 4); }
+        else if(hb < cut){ kategori = 'Sedang'; tips = 'Tingkatkan konsumsi sumber zat besi & vitamin C, pertimbangkan konsultasi.'; score = Math.max(score, 3); }
+      } else {
+        if(score >= 4) { kategori = 'Tinggi'; tips = 'Konsultasi disarankan. Perbaiki gizi & kebiasaan minum TTD (bila dianjurkan).'; }
+        else if(score >= 2) { kategori = 'Sedang'; tips = 'Perbaiki gizi (hewani+vit C) dan hindari teh/kopi dekat jam makan.'; }
+      }
+
+      anemiaResult.className = 'result ' + (kategori==='Tinggi'?'danger':kategori==='Sedang'?'warn':'ok');
+      anemiaResult.classList.remove('hidden');
+      anemiaResult.innerHTML = `<strong>Hasil: ${kategori}</strong><br>Tips: ${tips}`;
+
+      // Simpan
+      const rec = { t: Date.now(), nama, usia, gender, hb, kategori };
+      state.assessments.unshift(rec);
+      state.assessments = state.assessments.slice(0, 200); // batasi
+      localStorage.setItem(STORAGE_KEYS.assessments, JSON.stringify(state.assessments));
+      updateKPIs();
+      updateDashboard();
+      $('#downloadResult').disabled = false;
+      toast('Hasil assessment tersimpan di perangkat ini.');
+    });
+
+    $('#downloadResult').addEventListener('click', ()=>{
+      if(!state.assessments.length) return;
+      const r = state.assessments[0];
+      const lines = [
+        'fikes BleSD — Hasil Self-Assessment',
+        `Waktu  : ${new Date(r.t).toLocaleString()}`,
+        `Nama   : ${r.nama}`,
+        `Usia   : ${r.usia}`,
+        `Gender : ${r.gender}`,
+        `Hb     : ${r.hb ?? '-'} g/dL`,
+        `Kategori Risiko : ${r.kategori}`,
+        'Catatan: Hasil ini bersifat edukatif, bukan diagnosis medis.'
+      ].join('\n');
+      const blob = new Blob([lines], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='hasil-fikes-blesd.txt'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    })
+
+    // --- Mini knowledge quiz in assessment card ---
+    $('#submitMiniQuiz').addEventListener('click', ()=>{
+      const ans = [ $('input[name="q1"]:checked')?.value, $('input[name="q2"]:checked')?.value, $('input[name="q3"]:checked')?.value ];
+      let score = 0; if(ans[0]==='b') score++; if(ans[1]==='a') score++; if(ans[2]==='a') score++;
+      $('#quizScore').textContent = `Skor: ${score}/3`;
+      toast(score===3 ? 'Mantap! Semua benar.' : 'Sudah bagus, lanjut belajar ya.');
+      // Update KPI best score
+      const best = Math.max(parseInt($('#kpi-quiz').textContent||'0',10), score);
+      $('#kpi-quiz').textContent = best;
+    })
+
+    // --- Quiz (points + badges + leaderboard) ---
+    $('#submitQuiz').addEventListener('click', ()=>{
+      const a1 = $('input[name="qq1"]:checked')?.value;
+      const a2 = $('input[name="qq2"]:checked')?.value;
+      const a3 = $('input[name="qq3"]:checked')?.value;
+      if(!a1||!a2||!a3){ toast('Jawab semua dulu ya.'); return; }
+      let score = 0; if(a1==='b') score++; if(a2==='b') score++; if(a3==='a') score++;
+      let badge = 'Bronze 🥉'; if(score===3) badge='Gold 🥇'; else if(score===2) badge='Silver 🥈';
+      $('#quizBadge').textContent = `Skor: ${score}/3 • Badge: ${badge}`;
+
+      const name = state.user?.name || 'Anonim';
+      state.leaderboard.push({name, score, t:Date.now()});
+      state.leaderboard.sort((x,y)=> y.score - x.score || x.t - y.t);
+      state.leaderboard = state.leaderboard.slice(0, 10);
+      localStorage.setItem(STORAGE_KEYS.leaderboard, JSON.stringify(state.leaderboard));
+      renderLeaderboard();
+      const best = Math.max(parseInt($('#kpi-quiz').textContent||'0',10), score);
+      $('#kpi-quiz').textContent = best;
+      toast('Skor tercatat di leaderboard.');
+    })
+
+    function renderLeaderboard(){
+      const ol = $('#leaderboard'); ol.innerHTML = '';
+      state.leaderboard.forEach((r,i)=>{
+        const li = document.createElement('li');
+        li.textContent = `${i+1}. ${r.name} — ${r.score}/3`;
+        ol.appendChild(li);
+      });
+    }
+
+    // --- Konseling chat (mock) ---
+    const chat = $('#chat');
+    function bot(msg){
+      const b = document.createElement('div'); b.className = 'bubble bot'; b.textContent = msg; chat.appendChild(b); chat.scrollTop = chat.scrollHeight;
+    }
+    function me(msg){
+      const m = document.createElement('div'); m.className = 'bubble me'; m.textContent = msg; chat.appendChild(m); chat.scrollTop = chat.scrollHeight;
+    }
+    function greet(){
+      chat.innerHTML = '';
+      bot('Hai! Ini ruang aman untuk bertanya. Apa yang ingin kamu bahas hari ini?');
+      bot('Kata kunci: "TTD", "menstruasi", "anemia", atau tulis bebas.');
+    }
+    greet();
+
+    $('#sendChat').addEventListener('click', handleChat);
+    $('#chatInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleChat(); });
+    function handleChat(){
+      const val = $('#chatInput').value.trim(); if(!val) return;
+      me(val); $('#chatInput').value='';
+      setTimeout(()=>{
+        const v = val.toLowerCase();
+        if(v.includes('ttd')) bot('TTD diminum teratur (biasanya 1x/minggu untuk remaja putri). Minum bersama vitamin C agar penyerapan lebih baik.');
+        else if(v.includes('anemia')) bot('Gejala umum: lelah, pusing, pucat. Coba cek risiko lewat Self-Assessment ya.');
+        else if(v.includes('mens')||v.includes('menstru')) bot('Catat siklus, jaga kebersihan, ganti pembalut teratur. Bila nyeri hebat atau siklus tidak teratur, pertimbangkan konsultasi.');
+        else bot('Terima kasih sudah berbagi. Jika perlu konsultasi lebih lanjut, kamu bisa jadwalkan sesi atau hubungi tenaga kesehatan.');
+      }, 400);
+    }
+
+    // Tips & TTD notifications (simulasi)
+    $('#tipsToggle').addEventListener('change', (e)=>{
+      if(e.target.checked){
+        toast('Notifikasi tips diaktifkan.');
+        if(state.tipsTimer) clearInterval(state.tipsTimer);
+        state.tipsTimer = setInterval(()=>{
+          const tips = [
+            'Pair zat besi + vitamin C (mis. hati ayam + jeruk).',
+            'Hindari teh/kopi 1–2 jam setelah makan kaya zat besi.',
+            'Cukup tidur & rutin sarapan untuk energi sekolah.',
+            'Remaja putri: jadwalkan TTD mingguan sesuai anjuran.'
+          ];
+          const t = tips[Math.floor(Math.random()*tips.length)];
+          toast('Tips: '+t);
+        }, 15000); // setiap 15 detik (demo)
+      } else {
+        if(state.tipsTimer) clearInterval(state.tipsTimer);
+        toast('Notifikasi tips dimatikan.');
+      }
+    })
+
+    // --- Dashboard ---
+    function updateDashboard(){
+      const a = state.assessments;
+      const total = a.length;
+      const low = a.filter(x=>x.kategori==='Rendah').length;
+      const mid = a.filter(x=>x.kategori==='Sedang').length;
+      const high = a.filter(x=>x.kategori==='Tinggi').length;
+      $('#d-assess').textContent = total;
+      $('#d-low').textContent = low; $('#bar-low').style.width = (total? (low/total*100):0).toFixed(0)+'%';
+      $('#d-mid').textContent = mid; $('#bar-mid').style.width = (total? (mid/total*100):0).toFixed(0)+'%';
+      $('#d-high').textContent = high; $('#bar-high').style.width = (total? (high/total*100):0).toFixed(0)+'%';
+
+      const tbody = $('#assessTable tbody'); tbody.innerHTML = '';
+      a.slice(0,20).forEach(r=>{
+        const tr = document.createElement('tr');
+        const cells = [ new Date(r.t).toLocaleString(), r.nama, r.usia, r.gender, (r.hb ?? '-'), r.kategori ];
+        cells.forEach((c,i)=>{
+          const td = document.createElement('td'); td.textContent = c; td.style.padding='8px'; td.style.borderBottom='1px solid var(--border)';
+          tr.appendChild(td);
+        })
+        tbody.appendChild(tr);
+      })
+    }
+
+    // --- KPIs ---
+    function updateKPIs(){
+      $('#kpi-assessments').textContent = state.assessments.length;
+      $('#kpi-users').textContent = state.user? 1 : 0; // perangkat ini
+    }
+
+    // Role toggle to show dashboard
+    $('#roleToggle').addEventListener('click', ()=>{
+      const isVisible = !$('#dashboard').classList.contains('hidden');
+      if(!isVisible){
+        if(!(state.user && (state.user.role==='guru'||state.user.role==='konselor'))){
+          toast('Untuk akses dashboard, atur peran ke Guru/Konselor di Profil.');
+          loginModal.showModal();
+          return;
+        }
+      }
+      $('#dashboard').classList.toggle('hidden');
+      if(!$('#dashboard').classList.contains('hidden')){
+        updateDashboard();
+        $('#dashboard').scrollIntoView({behavior:'smooth'});
+      }
+    })
+
+    // Language switch
+    $('#langBtn').addEventListener('click', ()=>{
+      state.lang = state.lang === 'id' ? 'en' : 'id';
+      localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+      applyLang();
+      toast(state.lang==='id'?'Bahasa Indonesia aktif.':'English enabled.');
+    })
+
+    // Privacy
+    $('#privacy').addEventListener('click', ()=>{
+      $('#infoTitle').textContent = 'Kebijakan Privasi (Ringkas)';
+      $('#infoBody').innerHTML = `Data nama & hasil assessment disimpan <strong>lokal</strong> di perangkat kamu (localStorage). Tidak ada data yang dikirim ke server pada prototipe ini. Untuk rilis produksi, pastikan enkripsi, persetujuan, & penghapusan data sesuai regulasi.`;
+      infoModal.showModal();
+    })
+
+    // Init
+    (function init(){
+      applyLang();
+      updateHeader();
+      renderLeaderboard();
+      updateDashboard();
+      $('#year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
